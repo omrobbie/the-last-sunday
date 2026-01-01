@@ -58,7 +58,9 @@ function plotLifeChart() {
     weeksUntilStart = Math.round(days_between(birthdayDate, firstDateofBirth)/7);
 
     today = new Date();
-    [this_year, this_week] = getWeekNumber(today);
+    // Get the actual current year from the date object, not from ISO week calculation
+    var actualCurrentYear = today.getFullYear();
+    var actualCurrentWeek = getWeekNumber(today)[1];
 
     $('#mainpanegraphic').html("");
 
@@ -78,11 +80,16 @@ function plotLifeChart() {
 
                     if(curWeek<weeksUntilStart) weekBlock = 'weekBlockNotBorn';
                     else {
-                        if(curYear<this_year) weekBlock = 'weekBlockSpent';
-                        else if (curYear==this_year) { 
-                            if(curWeekOfYear <= this_week) weekBlock='weekBlockSpent';
-                            else weekBlock='weekBlockLeft';
-                        } else weekBlock='weekBlockLeft';
+                        // A week is only "spent" if both conditions are true:
+                        // 1. The year has already passed, OR
+                        // 2. We're in the current year AND the week has passed
+                        if(curYear < actualCurrentYear) {
+                            weekBlock = 'weekBlockSpent';
+                        } else if (curYear == actualCurrentYear && curWeekOfYear <= actualCurrentWeek) { 
+                            weekBlock='weekBlockSpent';
+                        } else {
+                            weekBlock='weekBlockLeft';
+                        }
                     }
 
                     $('#graphic_year_'+row+'_'+column+'_'+i).append("<span class='"+weekBlock+"'></span>");
